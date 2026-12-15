@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-sdn
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sdnmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-sdn")
+  (:iri-base "https://itonami.cloud/ns/sdn-market-entry-compliance#")
+
+  (class :sdn-market-entry-compliance/JurisdictionDossier
+    (:extends [:kotoba/Resource])
+    (:implements [:sdn-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sdn-market-entry-compliance/entityId)
+    (:required [:sdn-market-entry-compliance/entityId :sdn-market-entry-compliance/iso3166Code :sdn-market-entry-compliance/dossierMaturity :sdn-market-entry-compliance/evidenceCompleteness :sdn-market-entry-compliance/lastVerifiedAt :sdn-market-entry-compliance/isStable])
+    (:invariant "A MarketEntryOperation cannot transition to a terminal phase unless every GovernorCheck linked to its JurisdictionDossier has been evaluated")
+    (:meaning "Enforces that all six governor checks for a jurisdiction dossier are evaluated before any terminal state is reached."))
+
+  (class :sdn-market-entry-compliance/GovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:sdn-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sdn-market-entry-compliance/entityId)
+    (:required [:sdn-market-entry-compliance/entityId :sdn-market-entry-compliance/checkCode :sdn-market-entry-compliance/checkLabel :sdn-market-entry-compliance/severity :sdn-market-entry-compliance/passRate :sdn-market-entry-compliance/lastEvaluatedAt])
+    (:invariant "AuditLedgerEntry entries must have strictly increasing entrySequence values and isImmutable must be true once set; no entry may be deleted o")
+    (:meaning "Guarantees the immutability and monotonic ordering of the append-only audit ledger."))
+
+  (class :sdn-market-entry-compliance/MarketEntryOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:sdn-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sdn-market-entry-compliance/entityId)
+    (:required [:sdn-market-entry-compliance/entityId :sdn-market-entry-compliance/operationId :sdn-market-entry-compliance/currentPhase :sdn-market-entry-compliance/startedAt :sdn-market-entry-compliance/completedAt :sdn-market-entry-compliance/isTerminal])
+    (:invariant "A JurisdictionDossier with evidenceCompleteness below 0.5 must have isStable set to false and all linked RegulatoryFacts must have isVerifie")
+    (:meaning "Prevents over-claiming evidence completeness for jurisdictions with limited public regulatory information."))
+
+  (class :sdn-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:sdn-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sdn-market-entry-compliance/entityId)
+    (:required [:sdn-market-entry-compliance/entityId :sdn-market-entry-compliance/entrySequence :sdn-market-entry-compliance/eventKind :sdn-market-entry-compliance/recordedAt :sdn-market-entry-compliance/payloadHash :sdn-market-entry-compliance/isImmutable])
+    (:invariant "An AdvisorAssessment with confidenceLevel below 0.7 must have requiresHumanReview set to true before any downstream MarketEntryOperation can")
+    (:meaning "Ensures that low-confidence advisor assessments are escalated to human review."))
+
+  (class :sdn-market-entry-compliance/RegulatoryFact
+    (:extends [:kotoba/Resource])
+    (:implements [:sdn-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sdn-market-entry-compliance/entityId)
+    (:required [:sdn-market-entry-compliance/entityId :sdn-market-entry-compliance/factKey :sdn-market-entry-compliance/sourceAuthority :sdn-market-entry-compliance/isVerified :sdn-market-entry-compliance/confidenceScore :sdn-market-entry-compliance/catalogedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single verified or unverified regulatory fact from the jurisdiction fact catalog (src/marketentry/facts.cljk)."))
+
+  (class :sdn-market-entry-compliance/AdvisorAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:sdn-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sdn-market-entry-compliance/entityId)
+    (:required [:sdn-market-entry-compliance/entityId :sdn-market-entry-compliance/assessmentId :sdn-market-entry-compliance/recommendation :sdn-market-entry-compliance/confidenceLevel :sdn-market-entry-compliance/generatedAt :sdn-market-entry-compliance/requiresHumanReview])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An assessment produced by the MarketEntry-LLM mock advisor during a compliance evaluation cycle."))
+
+  (relation :sdn-market-entry-compliance/jurisdictionContainsGovernorCheck
+    (:from :sdn-market-entry-compliance/JurisdictionDossier)
+    (:to :sdn-market-entry-compliance/GovernorCheck)
+    (:foreign-key :sdn-market-entry-compliance/entityId))
+
+  (relation :sdn-market-entry-compliance/jurisdictionCatalogsRegulatoryFact
+    (:from :sdn-market-entry-compliance/JurisdictionDossier)
+    (:to :sdn-market-entry-compliance/RegulatoryFact)
+    (:foreign-key :sdn-market-entry-compliance/entityId))
+
+  (relation :sdn-market-entry-compliance/marketEntryOperationTriggersGovernorCheck
+    (:from :sdn-market-entry-compliance/MarketEntryOperation)
+    (:to :sdn-market-entry-compliance/GovernorCheck)
+    (:foreign-key :sdn-market-entry-compliance/entityId))
+
+  (relation :sdn-market-entry-compliance/marketEntryOperationProducesAuditLedgerEntry
+    (:from :sdn-market-entry-compliance/MarketEntryOperation)
+    (:to :sdn-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :sdn-market-entry-compliance/entityId))
+
+  (relation :sdn-market-entry-compliance/advisorAssessmentInformsMarketEntryOperation
+    (:from :sdn-market-entry-compliance/AdvisorAssessment)
+    (:to :sdn-market-entry-compliance/MarketEntryOperation)
+    (:foreign-key :sdn-market-entry-compliance/entityId))
+
+  (action :sdn-market-entry-compliance/evaluate-jurisdiction-compliance
+    (:target :sdn-market-entry-compliance/MarketEntryOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new market-entry operation and runs the six-check Governor pipeline for the given jurisdiction dossier."))
+
+  (action :sdn-market-entry-compliance/append-audit-ledger-entry
+    (:target :sdn-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the append-only audit ledger recording a compliance decision or state transition."))
+
+  (action :sdn-market-entry-compliance/catalog-regulatory-fact
+    (:target :sdn-market-entry-compliance/RegulatoryFact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds or updates a regulatory fact in the jurisdiction fact catalog with verification status and confidence scoring."))
+
+  (action :sdn-market-entry-compliance/generate-advisor-assessment
+    (:target :sdn-market-entry-compliance/AdvisorAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invokes the MarketEntry-LLM mock advisor to produce a recommendation for a market-entry operation."))
+
+  (action :sdn-market-entry-compliance/seal-audit-ledger-entry
+    (:target :sdn-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an audit ledger entry as immutable and sealed, preventing further modification."))
+
+)
