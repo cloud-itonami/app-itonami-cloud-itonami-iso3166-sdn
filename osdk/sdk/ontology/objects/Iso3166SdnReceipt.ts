@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { JurisdictionDossier } from './JurisdictionDossier.js';
-import type { MarketEntryOperation } from './MarketEntryOperation.js';
+import type { Iso3166SdnSchemeEntry } from './Iso3166SdnSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,39 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace GovernorCheck {
+export namespace Iso3166SdnReceipt {
   export type PropertyKeys =
-    | 'checkCode'
-    | 'checkLabel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastEvaluatedAt'
-    | 'passRate'
-    | 'severity'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly jurisdictionDossier: $SingleLinkAccessor<JurisdictionDossier>;
-    readonly marketEntryOperation: $SingleLinkAccessor<MarketEntryOperation>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166SdnSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CheckLabel'
-     */
-    readonly checkLabel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,12 +58,6 @@ export namespace GovernorCheck {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,21 +70,39 @@ export namespace GovernorCheck {
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassRate'
+     *   display name: 'ReceiptId'
      */
-    readonly passRate: $PropType['double'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace GovernorCheck {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<GovernorCheck, GovernorCheck.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166SdnReceipt, Iso3166SdnReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GovernorCheck.Props = keyof GovernorCheck.Props,
-  > = $Osdk.Instance<GovernorCheck, OPTIONS, K>;
+    K extends keyof Iso3166SdnReceipt.Props = keyof Iso3166SdnReceipt.Props,
+  > = $Osdk.Instance<Iso3166SdnReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GovernorCheck.Props = keyof GovernorCheck.Props,
+    K extends keyof Iso3166SdnReceipt.Props = keyof Iso3166SdnReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface GovernorCheck extends $ObjectTypeDefinition {
+export interface Iso3166SdnReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'GovernorCheck';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166SdnReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: GovernorCheck.ObjectSet;
-    props: GovernorCheck.Props;
-    linksType: GovernorCheck.Links;
-    strictProps: GovernorCheck.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'GovernorCheck';
-    description: 'A single compliance check within the six-check Governor pipeline for Sudan market-entry verification.';
-    displayName: 'Governor Check';
+    objectSet: Iso3166SdnReceipt.ObjectSet;
+    props: Iso3166SdnReceipt.Props;
+    linksType: Iso3166SdnReceipt.Links;
+    strictProps: Iso3166SdnReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166SdnReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-SDN.';
+    displayName: 'ISO3166-SDN Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,31 +160,24 @@ export interface GovernorCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      jurisdictionDossier: $ObjectMetadata.Link<JurisdictionDossier, false>;
-      marketEntryOperation: $ObjectMetadata.Link<MarketEntryOperation, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166SdnSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CheckCode'
+       *   display name: 'CanonicalTargetId'
        */
-      checkCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CheckLabel'
-       */
-      checkLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,12 +193,6 @@ export interface GovernorCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -206,21 +205,39 @@ export interface GovernorCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassRate'
+       *   display name: 'ReceiptId'
        */
-      passRate: $PropertyDef<'double', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'RepositoryAnchorId'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface GovernorCheck extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.GovernorCheck';
+    rid: 'ri.Iso3166SdnReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const GovernorCheck = {
+export const Iso3166SdnReceipt = {
   type: 'object',
-  apiName: 'GovernorCheck',
+  apiName: 'Iso3166SdnReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.GovernorCheck',
+    rid: 'ri.Iso3166SdnReceipt',
   },
-} satisfies GovernorCheck & { internalDoNotUseMetadata: { rid: string } } as GovernorCheck;
+} satisfies Iso3166SdnReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166SdnReceipt;
